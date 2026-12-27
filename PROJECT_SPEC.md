@@ -1,6 +1,6 @@
 # OUTSIDE project specification
 
-Part 01 provides the MVC foundation. All features and entities below are planned.
+The MVC foundation and SQL Server schema are complete. The features below remain planned.
 
 ## Scope
 
@@ -8,7 +8,7 @@ Explorers will publish Adventure Stories about personal experiences and Adventur
 
 Members will like adventures, post comments and save favorites. Adventure Remix will let members personalize an existing adventure while retaining its source. User profiles will showcase contributions. Authentication will establish identity and authorization will restrict editing and administrative actions. The administration dashboard will support user and content management.
 
-## Planned entities
+## Entities in DB_KarbalInass
 
 | Entity | Purpose |
 | --- | --- |
@@ -36,3 +36,4 @@ Members will like adventures, post comments and save favorites. Adventure Remix 
 10. User profiles
 11. Administration dashboard
 12. Testing and finalization
+

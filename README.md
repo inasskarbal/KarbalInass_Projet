@@ -6,7 +6,7 @@ OUTSIDE is an academic community platform for outdoor explorers. Its goals are t
 
 ## Status
 
-Part 01 provides a working homepage and database wiring. No database, entities or migrations are required to load the homepage. See [the specification](PROJECT_SPEC.md) for the roadmap.
+The home and presentation pages, nine entities and InitialCreate migration are ready. See [revision notes](REVISION_DOTNET.md) and [scope](PROJECT_SPEC.md). On a new machine open KarbalInass_Solution.sln and run Update-Database in the NuGet console with KarbalInass_MVC selected. The migration seeds three categories and three places.
 
 ## Stack and prerequisites
 
@@ -28,3 +28,4 @@ Open http://localhost:5217/ or http://localhost:5217/Home/Index and check the sl
 ## Configuration
 
 The http profile selects Development. Its default connection uses Windows authentication on (localdb)\MSSQLLocalDB and targets DB_KarbalInass. The local certificate trust setting is for development only. To override the connection use the ConnectionStrings__DefaultConnection environment variable or the ConnectionStrings:DefaultConnection key in .NET User Secrets for KarbalInass_MVC. Keep credentials out of tracked settings files.
+
