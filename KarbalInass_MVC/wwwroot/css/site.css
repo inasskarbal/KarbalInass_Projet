@@ -1,0 +1,18 @@
+body {
+    margin: 0 auto;
+    width: min(90%, 64rem);
+    background: #faf9f2;
+    color: #163f35;
+    font: 1.125rem/1.5 system-ui, sans-serif;
+}
+nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #cbd6ca;
+}
+a { color: inherit; text-underline-offset: .3em; }
+main { padding: 14vh 0; }
+h1 { font-size: clamp(2.5rem, 10vw, 6rem); line-height: 1; margin: 0; }
+.slogan { color: #a13f1d; font-weight: 650; font-size: 1.5rem; }
+footer { font-size: .875rem; }
