@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,10 +11,12 @@
     <header>
         <nav aria-label="Main">
             <strong>OUTSIDE</strong>
-            <a asp-controller="Home" asp-action="Index">Home</a>
+            <a asp-controller="Home" asp-action="Index">Accueil</a>
+            <a asp-controller="Home" asp-action="About">Présentation</a>
         </nav>
     </header>
     <main>@RenderBody()</main>
     <footer>© <span id="year">@DateTime.UtcNow.Year</span> OUTSIDE</footer>
 </body>
 </html>
+
