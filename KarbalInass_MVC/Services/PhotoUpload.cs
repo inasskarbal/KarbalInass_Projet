@@ -19,6 +19,15 @@ public class PhotoUpload(IWebHostEnvironment environment)
         };
         if (!valid) return null;
 
+        // Vérifier également la fin du fichier pour refuser une image tronquée.
+        byte[] end = extension == ".png"
+            ? new byte[] { 73, 69, 78, 68, 174, 66, 96, 130 }
+            : new byte[] { 255, 217 };
+        stream.Seek(-end.Length, SeekOrigin.End);
+        var footer = new byte[end.Length];
+        await stream.ReadExactlyAsync(footer);
+        if (!footer.SequenceEqual(end)) return null;
+
         var folder = Directory.CreateDirectory(Path.Combine(environment.WebRootPath, "uploads"));
         var name = Guid.NewGuid().ToString("N") + extension;
         await using var output = File.Create(Path.Combine(folder.FullName, name));

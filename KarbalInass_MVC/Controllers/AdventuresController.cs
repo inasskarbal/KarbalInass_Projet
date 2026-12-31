@@ -16,7 +16,8 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-    private bool CanEdit(Adventure a) => a.UserId == UserId || User.IsInRole("Admin");
+    private bool CanEdit(Adventure a) =>
+        a.UserId == UserId || (a.Status == AdventureStatus.Published && User.IsInRole("Admin"));
 
     [AllowAnonymous]
     public async Task<IActionResult> Index(string? q, int? category, string? destination, AdventureType? type, string? sort)
@@ -72,7 +73,7 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     {
         var a = await db.Adventures.FindAsync(id);
         if (a == null) return NotFound();
-        if (!CanEdit(a) || (a.Status == AdventureStatus.Draft && a.UserId != UserId)) return Forbid();
+        if (!CanEdit(a)) return Forbid();
         return await Editor(new AdventureForm
         {
             Title = a.Title, Description = a.Description, Destination = a.Destination,
@@ -86,7 +87,7 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     {
         var a = await db.Adventures.FindAsync(id);
         if (a == null) return NotFound();
-        if (!CanEdit(a) || (a.Status == AdventureStatus.Draft && a.UserId != UserId)) return Forbid();
+        if (!CanEdit(a)) return Forbid();
         return await Save(a, form);
     }
 
@@ -118,6 +119,8 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
         if (a.Id == 0) db.Adventures.Add(a);
         else a.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
+        if (a.UserId != UserId && a.Status == AdventureStatus.Draft)
+            return RedirectToAction("Index", "Admin");
         return RedirectToAction(nameof(Details), new { a.Id });
     }
 
@@ -125,7 +128,7 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     {
         var a = await db.Adventures.FindAsync(id);
         if (a == null) return NotFound();
-        if (!CanEdit(a) || (a.Status == AdventureStatus.Draft && a.UserId != UserId)) return Forbid();
+        if (!CanEdit(a)) return Forbid();
         return View(a);
     }
 
@@ -134,7 +137,7 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     {
         var a = await db.Adventures.FindAsync(id);
         if (a == null) return NotFound();
-        if (!CanEdit(a) || (a.Status == AdventureStatus.Draft && a.UserId != UserId)) return Forbid();
+        if (!CanEdit(a)) return Forbid();
         // Conserver les copies indépendantes si la source est supprimée.
         db.AdventureRemixes.RemoveRange(await db.AdventureRemixes.Where(r => r.OriginalAdventureId == id).ToListAsync());
         db.Adventures.Remove(a);

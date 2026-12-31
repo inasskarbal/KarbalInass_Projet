@@ -21,7 +21,7 @@
 <input asp-for="Duration" />
 <span asp-validation-for="Duration"></span></div>
 <div><label asp-for="Cover"></label>
-<input asp-for="Cover" />
+<input asp-for="Cover" accept="image/jpeg,image/png" />
 <span asp-validation-for="Cover"></span></div>
 <div><label asp-for="Status"></label>
 <select asp-for="Status" asp-items="Html.GetEnumSelectList<AdventureStatus>()"></select>

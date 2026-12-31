@@ -12,6 +12,12 @@ public class StopsController(ApplicationDbContext db) : Controller
             .FirstOrDefaultAsync(a => a.Id == id && a.UserId == uid && a.AdventureType == AdventureType.Route);
     }
 
+    private static int NextOrder(Adventure route)
+    {
+        int last = route.AdventureStops.Select(s => s.StopOrder).DefaultIfEmpty().Max();
+        return last == int.MaxValue ? 1 : last + 1;
+    }
+
     private async Task<IActionResult> Editor(StopForm form)
     {
         ViewBag.Places = new SelectList(await db.Places.OrderBy(p => p.Name).ToListAsync(), "Id", "Name");
@@ -23,7 +29,7 @@ public class StopsController(ApplicationDbContext db) : Controller
         var route = await MyRoute(id);
         if (route == null) return NotFound();
         if (stopId == null)
-            return await Editor(new StopForm { StopOrder = route.AdventureStops.Select(s => s.StopOrder).DefaultIfEmpty().Max() + 1 });
+            return await Editor(new StopForm { StopOrder = NextOrder(route) });
         var stop = route.AdventureStops.FirstOrDefault(s => s.Id == stopId);
         if (stop == null) return NotFound();
         return await Editor(new StopForm

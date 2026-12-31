@@ -73,7 +73,7 @@ ol a,main>a { margin-right:1rem; }
 }
 @media(max-width:680px) {
     .cards { grid-template-columns:1fr; }
-    .hero { background-position:78% center; padding:4.4rem 0; }
+    .hero { background-position:84% center; padding:4.4rem 0; }
     .hero .wrap { text-shadow:0 1px 6px #000; }
     .hero .wrap>div { font-size:1rem; }
     .remix { background:var(--pine); }
