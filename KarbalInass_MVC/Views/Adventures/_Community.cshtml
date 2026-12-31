@@ -3,6 +3,9 @@
     <strong>♥ @ViewBag.LikeCount</strong>
     @if (User.Identity!.IsAuthenticated)
     {
+        <form asp-controller="Adventures" asp-action="Remix" asp-route-id="@Model.Id" method="post">
+            <button>Remixer</button>
+        </form>
         <form asp-controller="Community" asp-action="Like" asp-route-id="@Model.Id" method="post">
             <button>@(ViewBag.Liked ? "Retirer le like" : "J’aime")</button>
         </form>

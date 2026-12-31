@@ -20,6 +20,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         ?? throw new InvalidOperationException("Configure ConnectionStrings:DefaultConnection.")));
 
 builder.Services.AddScoped<KarbalInass_MVC.Services.PhotoUpload>();
+builder.Services.AddScoped<KarbalInass_MVC.Services.AdventureRemixService>();
 var app = builder.Build();
 if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 app.Use(async (context, next) =>

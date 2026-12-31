@@ -2,6 +2,11 @@
 @{ ViewData["Title"] = Model.Title; }
 <small>@Model.Category.Name · @Model.AdventureType · @Model.Status</small>
 <h1>@Model.Title</h1>
+@if (Model.Source?.OriginalAdventure is { Status: AdventureStatus.Published } original)
+{
+    <p>Remix de <a href="/Adventures/Details/@original.Id">@original.Title</a>
+    par @original.User.FirstName @original.User.LastName</p>
+}
 <p>@Model.User.FirstName @Model.User.LastName · @Model.CreatedAt.ToString("dd/MM/yyyy")</p>
 @if (Model.CoverImage != null) { <img class="cover" src="@Model.CoverImage" alt="@Model.Title" /> }
 <p>@Model.Destination · @Model.Difficulty @(Model.Duration.HasValue ? Model.Duration + " min" : "")</p>

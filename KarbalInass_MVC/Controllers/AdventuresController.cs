@@ -6,6 +6,15 @@ namespace KarbalInass_MVC.Controllers;
 [Authorize]
 public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) : Controller
 {
+    [HttpPost]
+    public async Task<IActionResult> Remix(int id, [FromServices] AdventureRemixService service)
+    {
+        var copy = await service.CopyAsync(id, UserId);
+        if (copy == null) return NotFound();
+        TempData["Message"] = "Votre copie est en brouillon. Personnalisez-la avant publication.";
+        return RedirectToAction(nameof(Edit), new { copy.Id });
+    }
+
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private bool CanEdit(Adventure a) => a.UserId == UserId || User.IsInRole("Admin");
 
@@ -35,6 +44,7 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     {
         var a = await db.Adventures.Include(a => a.AdventureStops).ThenInclude(s => s.Place)
             .Include(a => a.Comments).ThenInclude(c => c.User)
+            .Include(a => a.Source!).ThenInclude(r => r.OriginalAdventure).ThenInclude(o => o.User)
             .AsSplitQuery()
             .Include(a => a.User).Include(a => a.Category)
             .FirstOrDefaultAsync(a => a.Id == id);
