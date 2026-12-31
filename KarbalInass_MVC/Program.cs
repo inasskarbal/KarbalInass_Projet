@@ -51,6 +51,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     if (await db.Database.CanConnectAsync() && !(await db.Database.GetPendingMigrationsAsync()).Any())
     {
         await IdentitySetup.Initialize(services, app.Configuration);
+        if (app.Environment.IsDevelopment()) await DemoData.SeedAsync(db);
     }
 }
 app.Run();
