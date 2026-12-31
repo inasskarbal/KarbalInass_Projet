@@ -7,7 +7,7 @@
     <p>Remix de <a href="/Adventures/Details/@original.Id">@original.Title</a>
     par @original.User.FirstName @original.User.LastName</p>
 }
-<p>@Model.User.FirstName @Model.User.LastName · @Model.CreatedAt.ToString("dd/MM/yyyy")</p>
+<p><a href="/Profile/Public/@Model.UserId">@Model.User.FirstName @Model.User.LastName</a> · @Model.CreatedAt.ToString("dd/MM/yyyy")</p>
 @if (Model.CoverImage != null) { <img class="cover" src="@Model.CoverImage" alt="@Model.Title" /> }
 <p>@Model.Destination · @Model.Difficulty @(Model.Duration.HasValue ? Model.Duration + " min" : "")</p>
 <p class="story">@Model.Description</p>

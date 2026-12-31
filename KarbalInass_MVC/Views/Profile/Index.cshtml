@@ -1,0 +1,23 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = Model.FirstName;
+    var items = (List<Adventure>)ViewBag.Items;
+}
+@if (Model.ProfilePicture != null) { <img class="avatar" src="@Model.ProfilePicture" alt="" /> }
+<h1>@Model.FirstName @Model.LastName</h1>
+<p>@Model.Biography</p>
+@if (ViewBag.Mine)
+{
+    <p>@Model.Email</p>
+    <div class="actions">
+        <a href="/Profile/Edit">Modifier mon profil</a>
+        <a href="/Community/Favorites">Mes favoris</a>
+        <a href="/Profile/Public/@Model.Id">Profil public</a>
+    </div>
+    <h2>Brouillons</h2>
+    <partial name="_Cards" model="items.Where(a => a.Status == AdventureStatus.Draft)" />
+    <h2>Mes remixes</h2>
+    <partial name="_Cards" model="items.Where(a => a.Source != null)" />
+}
+<h2>Publications</h2>
+<partial name="_Cards" model="items.Where(a => a.Status == AdventureStatus.Published)" />

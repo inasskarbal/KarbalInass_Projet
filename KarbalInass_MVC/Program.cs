@@ -22,9 +22,16 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<KarbalInass_MVC.Services.PhotoUpload>();
 builder.Services.AddScoped<KarbalInass_MVC.Services.AdventureRemixService>();
 var app = builder.Build();
-if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler(error => error.Run(context =>
+        context.Response.WriteAsync("Une erreur est survenue.")));
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
 app.Use(async (context, next) =>
 {
+    context.Response.Headers.XFrameOptions = "DENY";
     context.Response.Headers.XContentTypeOptions = "nosniff";
     await next();
 });
