@@ -1,0 +1,38 @@
+@model Adventure
+<div class="actions">
+    <strong>♥ @ViewBag.LikeCount</strong>
+    @if (User.Identity!.IsAuthenticated)
+    {
+        <form asp-controller="Community" asp-action="Like" asp-route-id="@Model.Id" method="post">
+            <button>@(ViewBag.Liked ? "Retirer le like" : "J’aime")</button>
+        </form>
+        <form asp-controller="Community" asp-action="Favorite" asp-route-id="@Model.Id" method="post">
+            <button>@(ViewBag.Saved ? "Retirer des favoris" : "Ajouter aux favoris")</button>
+        </form>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Connexion pour participer</a>
+    }
+</div>
+<h2>Commentaires (@Model.Comments.Count)</h2>
+@foreach (var c in Model.Comments.OrderByDescending(c => c.CreatedAt))
+{
+    <article>
+        <strong>@c.User.FirstName @c.User.LastName</strong>
+        <p>@c.Content</p>
+        @if (c.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier) || User.IsInRole("Admin"))
+        {
+            <form method="post" asp-controller="Community" asp-action="DeleteComment" asp-route-id="@c.Id">
+                <button>Supprimer le commentaire</button>
+            </form>
+        }
+    </article>
+}
+@if (User.Identity!.IsAuthenticated)
+{
+    <form asp-controller="Community" asp-action="Comment" asp-route-id="@Model.Id" method="post">
+        <textarea name="content" aria-label="Commentaire" required maxlength="2000" placeholder="Partagez un conseil…"></textarea>
+        <button>Commenter</button>
+    </form>
+}

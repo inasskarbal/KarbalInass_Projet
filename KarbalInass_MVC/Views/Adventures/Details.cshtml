@@ -6,6 +6,7 @@
 @if (Model.CoverImage != null) { <img class="cover" src="@Model.CoverImage" alt="@Model.Title" /> }
 <p>@Model.Destination · @Model.Difficulty @(Model.Duration.HasValue ? Model.Duration + " min" : "")</p>
 <p class="story">@Model.Description</p>
+@if (Model.Status == AdventureStatus.Published) { <partial name="_Community" model="Model" /> }
 @if (Model.AdventureType == AdventureType.Route)
 {
     var author = Model.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier);

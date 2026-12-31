@@ -15,7 +15,7 @@
             <a asp-controller="Home" asp-action="About">Présentation</a>
         @if (User.Identity!.IsAuthenticated)
             {
-                <form asp-controller="Account" asp-action="Logout" method="post"><button>Déconnexion</button></form>
+                <a href="/Community/Favorites">Favoris</a><form asp-controller="Account" asp-action="Logout" method="post"><button>Déconnexion</button></form>
             }
             else
             {

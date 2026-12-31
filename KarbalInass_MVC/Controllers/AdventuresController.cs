@@ -34,9 +34,14 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     public async Task<IActionResult> Details(int id)
     {
         var a = await db.Adventures.Include(a => a.AdventureStops).ThenInclude(s => s.Place)
+            .Include(a => a.Comments).ThenInclude(c => c.User)
+            .AsSplitQuery()
             .Include(a => a.User).Include(a => a.Category)
             .FirstOrDefaultAsync(a => a.Id == id);
         if (a == null || (a.Status == AdventureStatus.Draft && a.UserId != UserId)) return NotFound();
+        ViewBag.LikeCount = await db.Likes.CountAsync(l => l.AdventureId == id);
+        ViewBag.Liked = await db.Likes.AnyAsync(l => l.AdventureId == id && l.UserId == UserId);
+        ViewBag.Saved = await db.Favorites.AnyAsync(f => f.AdventureId == id && f.UserId == UserId);
         ViewBag.Owner = CanEdit(a);
         return View(a);
     }
