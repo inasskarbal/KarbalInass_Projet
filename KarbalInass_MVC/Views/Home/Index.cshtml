@@ -1,7 +1,40 @@
+@model List<Adventure>
 @{
     ViewData["Title"] = "Accueil";
+    ViewData["Page"] = "home";
 }
-<h1>OUTSIDE</h1>
-<p class="slogan">Discover. Share. Remix.</p>
-<p lang="en">A community for explorers and adventure enthusiasts.</p>
-
+<section class="hero">
+    <div class="wrap">
+        <h1>OUTSIDE</h1>
+        <p lang="en">Discover. Share. <em>Remix.</em></p>
+        <div>Explorez le Maroc à travers les récits et les itinéraires de la communauté.</div>
+        <form action="/Adventures" method="get">
+            <svg viewBox="0 0 24 24" width="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22Q4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z"/><circle cx="12" cy="9" r="3"/>
+            </svg>
+            <input type="search" name="q" placeholder="Où voulez-vous partir ?" aria-label="Destination ou mot-clé" />
+            <button aria-label="Rechercher">
+                <svg width="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+    <span>Haut Atlas, Maroc</span>
+</section>
+<div class="wrap">
+    <div class="heading"><h2>Dernières aventures</h2><a href="/Adventures">Tout voir ↗</a></div>
+    <partial name="_Cards" model="Model" />
+    <h2>Par catégorie</h2>
+    <div class="actions">
+        @foreach (var category in ViewBag.Categories)
+        {
+            <a class="chip" href="/Adventures?category=@category.Id">@category.Name</a>
+        }
+    </div>
+    <section class="remix">
+        <h2>Adventure Remix</h2>
+        <p>Un parcours vous inspire ? Ouvrez l’aventure et cliquez sur « Remixer ». Vous obtenez un brouillon privé avec les étapes originales. Ajoutez vos détours, puis partagez votre version.</p>
+        <a href="/Adventures?type=1">Trouver un itinéraire ↗</a>
+    </section>
+</div>

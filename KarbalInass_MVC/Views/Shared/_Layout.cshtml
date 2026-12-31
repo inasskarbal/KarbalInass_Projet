@@ -4,29 +4,43 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] | OUTSIDE</title>
+    <link rel="stylesheet" href="~/lib/bootstrap-reboot.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script src="~/js/site.js" defer></script>
 </head>
 <body>
-    <header>
-        <nav aria-label="Main">
-            <strong>OUTSIDE</strong><a href="/Places">Destinations</a><a href="/Adventures">Explorer</a><a href="/Adventures/Create">Créer</a>
-            <a asp-controller="Home" asp-action="Index">Accueil</a>
-            <a asp-controller="Home" asp-action="About">Présentation</a>
-        @if (User.Identity!.IsAuthenticated)
+<header>
+    <nav aria-label="Navigation principale">
+        <a class="brand" href="/" aria-label="OUTSIDE · Accueil">
+            <svg viewBox="0 0 60 40" width="46" aria-hidden="true">
+                <circle cx="34" cy="17" r="15" fill="#dc873c"/>
+                <path d="M1 37 16 18 23 26 36 10 58 37Z" fill="currentColor" stroke="white" stroke-width="2"/>
+            </svg>OUTSIDE
+        </a>
+        <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+        <div id="links">
+            <a href="/Adventures">Explorer</a>
+            <a href="/Places">Destinations</a>
+            <a href="/Adventures/Create">+ Créer</a>
+            @if (User.Identity!.IsAuthenticated)
             {
+                <a href="/Community/Favorites">Favoris</a>
+                <a href="/Profile">Profil</a>
                 @if (User.IsInRole("Admin")) { <a href="/Admin">Administration</a> }
-                <a href="/Profile">Profil</a><a href="/Community/Favorites">Favoris</a><form asp-controller="Account" asp-action="Logout" method="post"><button>Déconnexion</button></form>
+                <form asp-controller="Account" asp-action="Logout" method="post"><button>Déconnexion</button></form>
             }
             else
             {
-                <a href="/Account/Login">Connexion</a>
-                <a href="/Account/Register">Inscription</a>
+                <a class="login" href="/Account/Login">Connexion</a>
+                <a class="button" href="/Account/Register">S’inscrire</a>
             }
-        </nav>
-    </header>
-    <main>@if (TempData["Message"] != null) { <p role="status">@TempData["Message"]</p> }@RenderBody()</main>
-    <footer>© <span id="year">@DateTime.UtcNow.Year</span> OUTSIDE</footer>
+        </div>
+    </nav>
+</header>
+<main class="@ViewData["Page"]">
+    @if (TempData["Message"] != null) { <p role="status">@TempData["Message"]</p> }
+    @RenderBody()
+</main>
+<footer>© @DateTime.UtcNow.Year OUTSIDE · <a href="/Home/About">À propos</a></footer>
 </body>
 </html>
-

@@ -3,9 +3,16 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KarbalInass_MVC.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ApplicationDbContext db) : Controller
 {
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index()
+    {
+        ViewBag.Categories = await db.Categories.OrderBy(c => c.Name).ToListAsync();
+        var recent = await db.Adventures.Include(a => a.User)
+            .Where(a => a.Status == AdventureStatus.Published)
+            .OrderByDescending(a => a.CreatedAt).Take(3).ToListAsync();
+        return View(recent);
+    }
 
     public IActionResult About()
     {

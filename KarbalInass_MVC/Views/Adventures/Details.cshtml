@@ -1,5 +1,6 @@
 @model Adventure
 @{ ViewData["Title"] = Model.Title; }
+@if (Model.UserId.StartsWith("demo-")) { <small>Démonstration · </small> }
 <small>@Model.Category.Name · @Model.AdventureType · @Model.Status</small>
 <h1>@Model.Title</h1>
 @if (Model.Source?.OriginalAdventure is { Status: AdventureStatus.Published } original)
@@ -11,7 +12,7 @@
 @if (Model.CoverImage != null) { <img class="cover" src="@Model.CoverImage" alt="@Model.Title" /> }
 <p>@Model.Destination · @Model.Difficulty @(Model.Duration.HasValue ? Model.Duration + " min" : "")</p>
 <p class="story">@Model.Description</p>
-@if (Model.Status == AdventureStatus.Published) { <partial name="_Community" model="Model" /> }
+
 @if (Model.AdventureType == AdventureType.Route)
 {
     var author = Model.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -40,3 +41,4 @@
     <a asp-action="Edit" asp-route-id="@Model.Id">Modifier</a>
     <a asp-action="Delete" asp-route-id="@Model.Id">Supprimer</a>
 }
+@if (Model.Status == AdventureStatus.Published) { <partial name="_Community" model="Model" /> }
