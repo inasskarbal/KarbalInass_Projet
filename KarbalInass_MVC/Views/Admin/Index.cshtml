@@ -1,0 +1,62 @@
+@model List<ApplicationUser>
+@{ ViewData["Title"] = "Administration"; }
+<h1>Administration</h1>
+<p>@ViewBag.UserCount utilisateurs · @ViewBag.Total aventures · @ViewBag.CommentCount commentaires · @ViewBag.RemixCount remixes</p>
+<details>
+    <summary>Utilisateurs et rôles</summary>
+    @foreach (var u in Model)
+    {
+        bool admin = ViewBag.Admins.Contains(u.Id);
+        <div class="actions">
+            <span>@u.FirstName @u.LastName · @u.Email · @(admin ? "Admin" : "User")</span>
+            @if (u.Id != User.FindFirstValue(ClaimTypes.NameIdentifier) && u.PasswordHash != null)
+            {
+                <form method="post" asp-action="Role" asp-route-id="@u.Id">
+                    <input type="hidden" name="grant" value="@((!admin).ToString())" />
+                    <button>@(admin ? "Retirer Admin" : "Accorder Admin")</button>
+                </form>
+            }
+        </div>
+    }
+</details>
+<details>
+    <summary>Catégories</summary>
+    <a href="/Admin/Category">Ajouter</a>
+    @foreach (var item in ViewBag.Categories)
+    {
+        <div class="actions">
+            <a href="/Admin/Category/@item.Id">@item.Name</a>
+            <form asp-action="DeleteCategory" asp-route-id="@item.Id" method="post"><button>Supprimer</button></form>
+        </div>
+    }
+</details>
+<details>
+    <summary>Lieux</summary>
+    <a href="/Admin/Place">Ajouter</a>
+    @foreach (var item in ViewBag.Places)
+    {
+        <div class="actions">
+            <a href="/Admin/Place/@item.Id">@item.Name</a>
+            <form asp-action="DeletePlace" asp-route-id="@item.Id" method="post"><button>Supprimer</button></form>
+        </div>
+    }
+</details>
+
+<details>
+    <summary>Publications</summary>
+    @foreach (var a in ViewBag.Adventures)
+    {
+        <p><a href="/Adventures/Details/@a.Id">@a.Title</a> · <a href="/Adventures/Delete/@a.Id">Supprimer</a></p>
+    }
+</details>
+<details>
+    <summary>Commentaires</summary>
+    @foreach (var c in ViewBag.Comments)
+    {
+        <form method="post" asp-controller="Community" asp-action="DeleteComment" asp-route-id="@c.Id">
+            <input type="hidden" name="dashboard" value="true" />
+            <a href="/Adventures/Details/@c.AdventureId">@c.Content</a>
+            <button>Retirer</button>
+        </form>
+    }
+</details>

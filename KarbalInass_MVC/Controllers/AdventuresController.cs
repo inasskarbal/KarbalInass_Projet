@@ -125,7 +125,7 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     {
         var a = await db.Adventures.FindAsync(id);
         if (a == null) return NotFound();
-        if (!CanEdit(a)) return Forbid();
+        if (!CanEdit(a) || (a.Status == AdventureStatus.Draft && a.UserId != UserId)) return Forbid();
         return View(a);
     }
 
@@ -134,7 +134,7 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     {
         var a = await db.Adventures.FindAsync(id);
         if (a == null) return NotFound();
-        if (!CanEdit(a)) return Forbid();
+        if (!CanEdit(a) || (a.Status == AdventureStatus.Draft && a.UserId != UserId)) return Forbid();
         // Conserver les copies indépendantes si la source est supprimée.
         db.AdventureRemixes.RemoveRange(await db.AdventureRemixes.Where(r => r.OriginalAdventureId == id).ToListAsync());
         db.Adventures.Remove(a);

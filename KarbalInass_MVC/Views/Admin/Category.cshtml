@@ -1,0 +1,13 @@
+@model CategoryForm
+@{ ViewData["Title"] = "Catégories"; }
+<h1>Catégories</h1>
+<form method="post" enctype="multipart/form-data" class="sheet">
+<div asp-validation-summary="All"></div>
+<div><label asp-for="Name"></label>
+<input asp-for="Name" />
+<span asp-validation-for="Name"></span></div>
+<div><label asp-for="Description"></label>
+<textarea asp-for="Description"></textarea>
+<span asp-validation-for="Description"></span></div>
+<button>Valider</button>
+</form>
