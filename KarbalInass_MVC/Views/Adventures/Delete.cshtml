@@ -1,0 +1,8 @@
+@model Adventure
+@{ ViewData["Title"] = "Supprimer cette aventure ?"; }
+<h1>Supprimer cette aventure ?</h1>
+<form method="post" enctype="multipart/form-data" class="sheet">
+<div asp-validation-summary="All"></div>
+<p>@Model.Title — suppression définitive. Les copies resteront indépendantes.</p><a href="/Adventures/Details/@Model.Id">Annuler</a>
+<button>Valider</button>
+</form>

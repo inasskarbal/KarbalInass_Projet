@@ -1,0 +1,12 @@
+@model IEnumerable<Adventure>
+<div class="cards">
+@foreach (var a in Model)
+{
+    <a class="card" href="/Adventures/Details/@a.Id">
+        <img src="@(a.CoverImage ?? "/images/atlas.jpg")" alt="" />
+        <small>@a.AdventureType · @a.Destination</small>
+        <h3>@a.Title</h3>
+        <span>@a.User.FirstName @a.User.LastName · @a.CreatedAt.ToString("dd/MM/yyyy")</span>
+    </a>
+}
+</div>

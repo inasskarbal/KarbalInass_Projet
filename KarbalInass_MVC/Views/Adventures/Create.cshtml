@@ -1,0 +1,8 @@
+@model AdventureForm
+@{ ViewData["Title"] = "Créer une aventure"; }
+<h1>Créer une aventure</h1>
+<form method="post" enctype="multipart/form-data" class="sheet">
+<div asp-validation-summary="All"></div>
+<partial name="_Fields" model="Model" />
+<button>Valider</button>
+</form>

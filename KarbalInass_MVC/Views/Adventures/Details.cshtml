@@ -1,0 +1,13 @@
+@model Adventure
+@{ ViewData["Title"] = Model.Title; }
+<small>@Model.Category.Name · @Model.AdventureType · @Model.Status</small>
+<h1>@Model.Title</h1>
+<p>@Model.User.FirstName @Model.User.LastName · @Model.CreatedAt.ToString("dd/MM/yyyy")</p>
+@if (Model.CoverImage != null) { <img class="cover" src="@Model.CoverImage" alt="@Model.Title" /> }
+<p>@Model.Destination · @Model.Difficulty @(Model.Duration.HasValue ? Model.Duration + " min" : "")</p>
+<p class="story">@Model.Description</p>
+@if (ViewBag.Owner)
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id">Modifier</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id">Supprimer</a>
+}
