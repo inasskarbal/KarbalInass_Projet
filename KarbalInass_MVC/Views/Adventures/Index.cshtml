@@ -1,4 +1,14 @@
 @model List<Adventure>
 @{ ViewData["Title"] = "Explorer"; }
 <h1>Explorer</h1>
+<form method="get" class="filters">
+    <input aria-label="Recherche" name="q" value="@Context.Request.Query["q"]" placeholder="Mot-clé" />
+    @Html.DropDownList("category", (SelectList)ViewBag.CategoryList, "Toutes les catégories")
+    <input name="destination" aria-label="Destination" value="@Context.Request.Query["destination"]" placeholder="Destination" />
+    @Html.DropDownList("type", Html.GetEnumSelectList<AdventureType>(), "Tous les formats")
+    @Html.DropDownList("sort", new SelectListItem[] {
+        new("Plus récentes", "new"), new("Plus anciennes", "old"), new("Popularité", "popular") })
+    <button>Filtrer</button><a href="/Adventures">Réinitialiser</a>
+</form>
+<p>@Model.Count résultat(s)</p>
 <partial name="_Cards" model="Model" />

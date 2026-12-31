@@ -1,4 +1,5 @@
 @model IEnumerable<Adventure>
+@if (!Model.Any()) { <p>Aucune aventure à afficher.</p> }
 <div class="cards">
 @foreach (var a in Model)
 {

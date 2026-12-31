@@ -10,11 +10,24 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     private bool CanEdit(Adventure a) => a.UserId == UserId || User.IsInRole("Admin");
 
     [AllowAnonymous]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? q, int? category, string? destination, AdventureType? type, string? sort)
     {
-        var items = await db.Adventures.Include(a => a.User).Include(a => a.Category)
-            .Where(a => a.Status == AdventureStatus.Published).OrderByDescending(a => a.CreatedAt).ToListAsync();
-        return View(items);
+        var query = db.Adventures.Include(a => a.User).Include(a => a.Category)
+            .Where(a => a.Status == AdventureStatus.Published);
+        if (!string.IsNullOrWhiteSpace(q))
+            query = query.Where(a => a.Title.Contains(q) || a.Description.Contains(q) || a.Destination.Contains(q));
+        if (category.HasValue) query = query.Where(a => a.CategoryId == category);
+        if (!string.IsNullOrWhiteSpace(destination))
+            query = query.Where(a => a.Destination.Contains(destination));
+        if (type.HasValue) query = query.Where(a => a.AdventureType == type);
+        query = sort switch
+        {
+            "popular" => query.OrderByDescending(a => a.Likes.Count).ThenByDescending(a => a.CreatedAt),
+            "old" => query.OrderBy(a => a.CreatedAt),
+            _ => query.OrderByDescending(a => a.CreatedAt)
+        };
+        ViewBag.CategoryList = new SelectList(await db.Categories.OrderBy(c => c.Name).ToListAsync(), "Id", "Name");
+        return View(await query.ToListAsync());
     }
 
     [AllowAnonymous]
