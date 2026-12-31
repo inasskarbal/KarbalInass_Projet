@@ -1,0 +1,14 @@
+@model LoginForm
+@{ ViewData["Title"] = "Connexion"; }
+<h1>Connexion</h1>
+<form method="post" enctype="multipart/form-data" class="sheet">
+<div asp-validation-summary="All"></div>
+<div><label asp-for="Email"></label>
+<input asp-for="Email" />
+<span asp-validation-for="Email"></span></div>
+<div><label asp-for="Password"></label>
+<input asp-for="Password" />
+<span asp-validation-for="Password"></span></div>
+<a asp-action="Register">Créer un compte</a>
+<button>Valider</button>
+</form>

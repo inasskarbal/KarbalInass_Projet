@@ -24,3 +24,4 @@ appsettings.*.json
 *.pem
 *.mdf
 *.ldf
+wwwroot/uploads/

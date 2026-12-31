@@ -13,9 +13,18 @@
             <strong>OUTSIDE</strong>
             <a asp-controller="Home" asp-action="Index">Accueil</a>
             <a asp-controller="Home" asp-action="About">Présentation</a>
+        @if (User.Identity!.IsAuthenticated)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post"><button>Déconnexion</button></form>
+            }
+            else
+            {
+                <a href="/Account/Login">Connexion</a>
+                <a href="/Account/Register">Inscription</a>
+            }
         </nav>
     </header>
-    <main>@RenderBody()</main>
+    <main>@if (TempData["Message"] != null) { <p role="status">@TempData["Message"]</p> }@RenderBody()</main>
     <footer>© <span id="year">@DateTime.UtcNow.Year</span> OUTSIDE</footer>
 </body>
 </html>
