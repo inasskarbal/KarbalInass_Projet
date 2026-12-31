@@ -1,0 +1,7 @@
+@model Place
+@{ ViewData["Title"] = Model.Name; }
+<small>@Model.City · @Model.Country</small>
+<h1>@Model.Name</h1>
+<p>@Model.Description</p>
+<h2>Aventures associées</h2>
+<partial name="_Cards" model="@((List<Adventure>)ViewBag.Items)" />

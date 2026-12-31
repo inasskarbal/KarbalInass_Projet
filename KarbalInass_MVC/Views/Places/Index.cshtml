@@ -1,0 +1,13 @@
+@model List<Place>
+@{ ViewData["Title"] = "Destinations"; }
+<h1>Destinations</h1>
+<div class="cards">
+@foreach (var p in Model)
+{
+    <a class="card" asp-action="Details" asp-route-id="@p.Id">
+        <img src="@(p.Image ?? "/images/atlas.jpg")" alt="" />
+        <h3>@p.Name</h3>
+        <span>@p.City · @p.Country</span>
+    </a>
+}
+</div>

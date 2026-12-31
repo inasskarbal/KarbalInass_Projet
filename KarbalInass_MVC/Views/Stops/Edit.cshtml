@@ -1,0 +1,19 @@
+@model StopForm
+@{ ViewData["Title"] = "Étape"; }
+<h1>Étape</h1>
+<form method="post" enctype="multipart/form-data" class="sheet">
+<div asp-validation-summary="All"></div>
+<div><label asp-for="PlaceId"></label>
+<select asp-for="PlaceId" asp-items="ViewBag.Places"></select>
+<span asp-validation-for="PlaceId"></span></div>
+<div><label asp-for="StopOrder"></label>
+<input asp-for="StopOrder" />
+<span asp-validation-for="StopOrder"></span></div>
+<div><label asp-for="Duration"></label>
+<input asp-for="Duration" />
+<span asp-validation-for="Duration"></span></div>
+<div><label asp-for="Description"></label>
+<textarea asp-for="Description"></textarea>
+<span asp-validation-for="Description"></span></div>
+<button>Valider</button>
+</form>

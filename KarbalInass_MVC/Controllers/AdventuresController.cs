@@ -20,7 +20,8 @@ public class AdventuresController(ApplicationDbContext db, PhotoUpload photos) :
     [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {
-        var a = await db.Adventures.Include(a => a.User).Include(a => a.Category)
+        var a = await db.Adventures.Include(a => a.AdventureStops).ThenInclude(s => s.Place)
+            .Include(a => a.User).Include(a => a.Category)
             .FirstOrDefaultAsync(a => a.Id == id);
         if (a == null || (a.Status == AdventureStatus.Draft && a.UserId != UserId)) return NotFound();
         ViewBag.Owner = CanEdit(a);

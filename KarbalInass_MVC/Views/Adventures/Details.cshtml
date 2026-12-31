@@ -6,6 +6,29 @@
 @if (Model.CoverImage != null) { <img class="cover" src="@Model.CoverImage" alt="@Model.Title" /> }
 <p>@Model.Destination · @Model.Difficulty @(Model.Duration.HasValue ? Model.Duration + " min" : "")</p>
 <p class="story">@Model.Description</p>
+@if (Model.AdventureType == AdventureType.Route)
+{
+    var author = Model.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier);
+    <h2>Itinéraire</h2>
+    <ol>
+    @foreach (var s in Model.AdventureStops.OrderBy(s => s.StopOrder))
+    {
+        <li value="@s.StopOrder">
+            <a href="/Places/Details/@s.PlaceId">@s.Place.Name</a>
+            @(s.Duration.HasValue ? s.Duration + " min" : "") @s.Description
+            @if (author)
+            {
+                <a href="/Stops/Edit/@Model.Id?stopId=@s.Id">Modifier l’étape</a>
+                <form method="post" action="/Stops/Delete/@Model.Id?stopId=@s.Id">
+                    @Html.AntiForgeryToken()
+                    <button>Retirer</button>
+                </form>
+            }
+        </li>
+    }
+    </ol>
+    @if (author) { <a href="/Stops/Edit/@Model.Id">Ajouter une étape</a> }
+}
 @if (ViewBag.Owner)
 {
     <a asp-action="Edit" asp-route-id="@Model.Id">Modifier</a>
