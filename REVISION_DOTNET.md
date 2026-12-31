@@ -1,62 +1,207 @@
-# OUTSIDE • Révision .NET
+# Réviser .NET avec OUTSIDE
 
-## 1. .NET et ASP.NET Core
-.NET exécute le code C# et fournit des bibliothèques. ASP.NET Core fournit les outils web.
-Le projet cible `<TargetFramework>net8.0</TargetFramework>`. Dans Program.cs, `WebApplication.CreateBuilder(args)` prépare la configuration et les services.
+Les chemins partent de KarbalInass_MVC. Les exemples suivent les thèmes du cours fourni, notamment MVC, formulaires, EF Code First, LINQ, injection et sécurité. Les fichiers .cshtml sont des vues MVC.
 
-**Que fait app.Run() ?** Il démarre le serveur qui attend les requêtes HTTP.
+## 1. ASP.NET Core et MVC
 
-## 2. Architecture MVC
-Le modèle représente les données, la vue produit le HTML et le contrôleur traite la requête.
-Dans HomeController, `return View(model);` transmet AboutViewModel à About.cshtml.
+ASP.NET Core traite des requêtes web. MVC sépare données, rendu HTML et décisions du contrôleur.
 
-**Où écrire le HTML ?** Dans une vue pour séparer affichage et traitement.
+**Exemple** dans [Program.cs](KarbalInass_MVC/Program.cs)
 
-## 3. Controllers, actions et routage
-HomeController hérite de Controller. Une action est une méthode publique accessible par routage.
-`public IActionResult Index() => View();` renvoie la vue du même nom. IActionResult représente un résultat, par exemple une vue ou une redirection.
-Avec `{controller=Home}/{action=Index}/{id?}`, / appelle Index et id est facultatif.
+`builder.Services.AddControllersWithViews`
 
-**Qui traite /Home/About ?** La méthode About de HomeController.
+Cette inscription active les contrôleurs et les vues Razor.
 
-## 4. Razor, vues et layout
-Razor mélange HTML et C# grâce à @. Dans About.cshtml, `@Model.Name` affiche OUTSIDE.
-Le layout commun insère la vue avec `@RenderBody()`. Index utilise `ViewData["Title"]` et About utilise `ViewBag.Title`. Les deux accèdent au même dictionnaire pendant la requête.
+**Examen — Qui répond à une requête ?** Une action du contrôleur renvoie un résultat, par exemple une vue.
 
-**Où choisit-on le layout ?** Dans Views/_ViewStart.cshtml.
+## 2. Controllers, actions et routage
 
-## 5. Models, Entities et ViewModels
-Un modèle représente des données. Une entité a une identité persistante. Un ViewModel regroupe les données utiles à une vue.
-Adventure possède une clé Id. `public record AboutViewModel(string Name, string Description);` ne transporte que deux valeurs.
+Le routage associe une URL à une méthode publique du contrôleur.
 
-**AboutViewModel crée-t-il une table ?** Non, il ne fait pas partie du modèle EF.
+**Exemple** dans [Program.cs](KarbalInass_MVC/Program.cs)
 
-## 6. EF Core, DbContext, DbSet et injection
-EF Core associe objets et tables. DbContext suit les entités et coordonne les échanges avec la base.
-`public DbSet<Adventure> Adventures => Set<Adventure>();` expose les aventures.
-`builder.Services.AddDbContext<ApplicationDbContext>(...)` enregistre le contexte. Le conteneur fournit ses options au constructeur.
+`pattern: "{controller=Home}/{action=Index}/{id?}"`
 
-**Pourquoi appeler base.OnModelCreating(builder) ?** Pour conserver la configuration des tables Identity.
+Sans segments, le serveur appelle HomeController.Index. Le point d’interrogation rend id facultatif.
 
-## 7. Code First, migrations et SQL Server
-Code First décrit le schéma en C#. Une migration traduit ses changements en opérations sur la base.
-Dans la console NuGet, projet KarbalInass_MVC, `Add-Migration InitialCreate` génère la migration et `Update-Database` applique les migrations en attente.
-Ces étapes sont déjà réalisées sur DB_KarbalInass. Ne pas régénérer InitialCreate.
+**Examen — Que signifie /Places/Details/3 ?** PlacesController, action Details, identifiant 3. View affiche, RedirectToAction redirige et NotFound renvoie 404.
 
-**Comment vérifier la migration ?** Exécuter `SELECT * FROM __EFMigrationsHistory` dans SQL Server.
+## 3. Razor et vues
 
-## 8. Relations
-Une clé étrangère référence une clé de la table liée.
+Razor mélange HTML et expressions C# précédées de @.
 
-- 1 à 1 facultative. `WithOne(a => a.Source)` limite une aventure dérivée à une seule fiche de provenance.
-- 1 à N. `WithMany(c => c.Adventures)` permet plusieurs aventures dans une catégorie.
-- N à N. AdventureStop relie AdventureId à PlaceId et ajoute StopOrder. Un lieu peut figurer dans plusieurs aventures.
+**Exemple** dans [Views/Shared/_Layout.cshtml](KarbalInass_MVC/Views/Shared/_Layout.cshtml)
 
-**Pourquoi Restrict sur la catégorie ?** Pour empêcher la suppression d'une catégorie encore utilisée.
+`@RenderBody()`
 
-## 9. Data Annotations et Fluent API
-Les annotations placent des règles sur les propriétés. La Fluent API configure le modèle dans OnModelCreating.
-`[Required, StringLength(160)]` impose un titre de 160 caractères maximum.
-`builder.Entity<Like>().HasIndex(l => new { l.UserId, l.AdventureId }).IsUnique();` protège le couple en base.
+Le layout place la vue ici. ViewData["Title"] et ViewBag.Title partagent les données de la requête.
 
-**Peut-on aimer deux aventures ?** Oui. Seul le doublon du même couple utilisateur et aventure est interdit.
+**Examen — Comment transmettre un message après redirection ?** TempData["Message"] reste disponible jusqu’à sa lecture. Peek lit sans consommer, Keep prolonge la conservation.
+
+## 4. Models, entités et ViewModels
+
+Une entité représente une donnée persistante. Un ViewModel contient les données utiles à une vue ou à un formulaire.
+
+**Exemple** dans [ViewModels/AdventureForm.cs](KarbalInass_MVC/ViewModels/AdventureForm.cs)
+
+`public IFormFile? Cover { get; set; }`
+
+Le formulaire reçoit un fichier. Adventure.CoverImage garde uniquement un chemin.
+
+**Examen — Pourquoi exclure UserId du formulaire ?** Le serveur détermine l’auteur grâce à la session authentifiée.
+
+## 5. Entity Framework Core
+
+Un ORM traduit les requêtes sur les objets en commandes SQL.
+
+**Exemple** dans [Controllers/AdventuresController.cs](KarbalInass_MVC/Controllers/AdventuresController.cs)
+
+`db.Adventures.Include(a => a.User)`
+
+Include charge l’auteur avec l’aventure. ThenInclude continue sur une relation liée.
+
+**Examen — Quand une modification est-elle écrite ?** Lors de SaveChangesAsync pour les entités suivies.
+
+## 6. DbContext et DbSet
+
+Le contexte suit les modifications. Un DbSet donne accès aux entités d’un type.
+
+**Exemple** dans [Data/ApplicationDbContext.cs](KarbalInass_MVC/Data/ApplicationDbContext.cs)
+
+`public DbSet<Place> Places => Set<Place>();`
+
+ApplicationDbContext hérite de IdentityDbContext<ApplicationUser> qui expose déjà Users.
+
+**Examen — Pourquoi base.OnModelCreating(builder) ?** Pour conserver les relations et clés Identity.
+
+## 7. Code First et migrations
+
+Le modèle C# définit le schéma. Une migration décrit ses changements.
+
+**Exemple** dans [Migrations/20261227155138_InitialCreate.cs](KarbalInass_MVC/Migrations/20261227155138_InitialCreate.cs)
+
+`migrationBuilder.CreateTable(`
+
+Add-Migration InitialCreate a généré le code. Update-Database applique seulement les migrations en attente.
+
+**Examen — Où voir les migrations appliquées ?** Dans __EFMigrationsHistory. Database First partirait d’une base existante.
+
+## 8. LINQ et expressions lambda
+
+LINQ compose des requêtes. Une lambda représente ici une condition de sélection.
+
+**Exemple** dans [Controllers/AdventuresController.cs](KarbalInass_MVC/Controllers/AdventuresController.cs)
+
+`.Where(a => a.Status == AdventureStatus.Published)`
+
+a représente une aventure. OrderByDescending trie et ToListAsync exécute la requête.
+
+**Examen — Différence entre Where et Select ?** Where filtre des lignes. Select choisit les valeurs à retourner. Count compte les éléments.
+
+## 9. CRUD
+
+Create, Read, Update et Delete désignent les quatre opérations de gestion des données.
+
+**Exemple** dans [Controllers/AdventuresController.cs](KarbalInass_MVC/Controllers/AdventuresController.cs)
+
+`db.Adventures.Add(a);`
+
+Create prépare une nouvelle ligne, Details lit, Edit change les propriétés et DeleteConfirmed appelle Remove.
+
+**Examen — Pourquoi séparer GET et POST ?** GET affiche le formulaire, POST applique la modification après contrôle.
+
+## 10. Relations entre entités
+
+Une clé étrangère lie une ligne à une autre table.
+
+**Exemple** dans [Data/ApplicationDbContext.cs](KarbalInass_MVC/Data/ApplicationDbContext.cs)
+
+`adventure.HasOne(a => a.Category).WithMany(c => c.Adventures)`
+
+Une catégorie regroupe plusieurs aventures. AdventureStop porte la relation N:N entre aventures et lieux avec un ordre.
+
+**Examen — Où trouve-t-on un lien 1:1 facultatif ?** Une aventure dérivée possède au plus une fiche Source. Une originale peut avoir plusieurs remixes.
+
+## 11. Data Annotations
+
+Les attributs décrivent les contraintes des propriétés.
+
+**Exemple** dans [Entity/Adventure.cs](KarbalInass_MVC/Entity/Adventure.cs)
+
+`[Required, StringLength(160)]`
+
+Le titre est obligatoire et limité à 160 caractères. Range borne une valeur, Compare vérifie la confirmation du mot de passe.
+
+**Examen — La validation HTML suffit-elle ?** Non. Le serveur contrôle ModelState.IsValid. Un index unique protège aussi la base contre les doublons.
+
+## 12. Model Binding
+
+MVC associe les valeurs HTTP aux paramètres et propriétés portant le même nom.
+
+**Exemple** dans [Controllers/AccountController.cs](KarbalInass_MVC/Controllers/AccountController.cs)
+
+`Register(RegisterForm form)`
+
+Les champs asp-for produisent les noms attendus. Les erreurs de conversion et de validation alimentent ModelState.
+
+**Examen — Peut-on ajouter un champ Admin pour obtenir un rôle ?** Non. RegisterForm ne reçoit pas de rôle et le serveur impose User.
+
+## 13. Injection de dépendances
+
+Le conteneur crée les objets et les fournit aux classes qui les utilisent.
+
+**Exemple** dans [Program.cs](KarbalInass_MVC/Program.cs)
+
+`builder.Services.AddDbContext<ApplicationDbContext>`
+
+Le contrôleur reçoit le contexte par son constructeur. Le contexte est partagé dans la requête.
+
+**Examen — Quelles durées de vie retenir ?** Transient par résolution, Scoped par requête web et Singleton pour la durée de l’application.
+
+## 14. Services
+
+Un service isole une opération métier qui mérite une méthode distincte.
+
+**Exemple** dans [Controllers/AdventuresController.cs](KarbalInass_MVC/Controllers/AdventuresController.cs)
+
+`[FromServices] AdventureRemixService service`
+
+Le conteneur injecte le service enregistré avec AddScoped dans l’action Remix.
+
+**Examen — Pourquoi ne pas copier les objets suivis ?** La copie reçoit de nouveaux identifiants pour que ses changements restent indépendants.
+
+## 15. Authentification et autorisation
+
+L’authentification identifie la personne. L’autorisation contrôle ses droits.
+
+**Exemple** dans [Controllers/AdminController.cs](KarbalInass_MVC/Controllers/AdminController.cs)
+
+`[Authorize(Roles = "Admin")]`
+
+Le rôle protège le contrôleur entier. Dans Program.cs, UseAuthentication précède UseAuthorization.
+
+**Examen — Masquer le lien Administration suffit-il ?** Non. Il faut aussi protéger les actions côté serveur. Un membre ordinaire reçoit 403.
+
+## 16. ASP.NET Core Identity
+
+Identity gère les comptes, les mots de passe hachés, les cookies et les rôles.
+
+**Exemple** dans [Controllers/AccountController.cs](KarbalInass_MVC/Controllers/AccountController.cs)
+
+`await users.CreateAsync(user, form.Password)`
+
+UserManager crée le compte. SignInManager ouvre ou ferme la session.
+
+**Examen — Le formulaire de connexion compare-t-il lui-même les mots de passe ?** Non, PasswordSignInAsync effectue la vérification via Identity.
+
+## 17. Async et Await
+
+Une méthode async peut suspendre son exécution en attendant une opération sans bloquer le thread.
+
+**Exemple** dans [Controllers/AdminController.cs](KarbalInass_MVC/Controllers/AdminController.cs)
+
+`await db.Users.CountAsync()`
+
+Le serveur attend le résultat SQL puis remplit le tableau de bord.
+
+**Examen — Que représente Task<IActionResult> ?** Une opération qui produira un résultat MVC. Ne pas lancer deux requêtes simultanées sur le même DbContext.

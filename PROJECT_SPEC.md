@@ -1,39 +1,33 @@
-# OUTSIDE project specification
+# OUTSIDE • Périmètre réalisé
 
-The MVC foundation and SQL Server schema are complete. The features below remain planned.
+L’application MVC rend ses pages sur le serveur. La découverte est publique. L’inscription donne le rôle User. Un administrateur peut modérer les contenus publics et gérer les référentiels.
 
-## Scope
+## Diagramme des cas d’utilisation
 
-Explorers will publish Adventure Stories about personal experiences and Adventure Routes with ordered stops. Places and itinerary management will let authors select locations and arrange visits. Explore and search will help readers discover adventures by category or place.
+```mermaid
+flowchart LR
+  V[Visiteur] --> lire([Explorer et filtrer les publications])
+  V --> lieux([Voir les lieux et profils publics])
+  V --> compte([Créer un compte et se connecter])
+  U[Membre] --> lire
+  U --> lieux
+  U --> publier([Gérer ses récits et itinéraires])
+  U --> etapes([Ordonner les étapes])
+  U --> partager([Aimer, commenter et enregistrer])
+  U --> copier([Remixer en brouillon privé])
+  U --> profil([Gérer son profil et ses favoris])
+  A[Administrateur] --> moderation([Modérer publications et commentaires])
+  A --> catalogue([Gérer lieux et catégories])
+  A --> droits([Consulter les statistiques et gérer les rôles])
+```
 
-Members will like adventures, post comments and save favorites. Adventure Remix will let members personalize an existing adventure while retaining its source. User profiles will showcase contributions. Authentication will establish identity and authorization will restrict editing and administrative actions. The administration dashboard will support user and content management.
+## Règles à démontrer
 
-## Entities in DB_KarbalInass
+- Un récit Story décrit un vécu. Une Route accepte des étapes. Un brouillon Draft appartient uniquement à son auteur. Published rend l’aventure consultable.
+- La recherche porte sur titre, description et destination. Catégorie, destination, type et tri se combinent. La popularité dépend des likes.
+- Un lieu regroupe les aventures publiées qui passent par lui ou dont la destination correspond à son nom ou à sa ville.
+- Un membre peut retirer son commentaire ou son like. Ses favoris et son adresse restent absents du profil public.
+- Remix produit une copie indépendante. L’attribution pointe vers la source tant que celle-ci demeure publiée. Les interactions ne sont pas copiées.
+- L’administration modère les contenus publics. Les statistiques globales incluent les brouillons sans en exposer le contenu.
 
-| Entity | Purpose |
-| --- | --- |
-| ApplicationUser | Member identity and profile |
-| Adventure | Published story or route and its author |
-| Category | Adventure classification |
-| Place | Reusable location |
-| AdventureStop | Position of a place in an itinerary |
-| Comment | Member response to an adventure |
-| Like | Member appreciation of an adventure |
-| Favorite | Member bookmark |
-| AdventureRemix | Link between a personalized adventure and its source |
-
-## Roadmap
-
-1. Project initialization
-2. Database design and entities
-3. Authentication and authorization
-4. Global layout and navigation
-5. Adventure management
-6. Places and itinerary management
-7. Explore and search
-8. Community interactions
-9. Adventure Remix
-10. User profiles
-11. Administration dashboard
-12. Testing and finalization
-
+Le parcours de révision couvre l’initialisation, les données, Identity, les vues, le CRUD, les étapes, LINQ, les interactions, Remix, les profils, l’administration et les tests. Aucune API séparée, cartographie, messagerie ou réservation.
